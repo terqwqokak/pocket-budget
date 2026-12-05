@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f8"><meta name="description" content="Личный финансовый планировщик без осуждения.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Pocket — личный бюджет</title>
+<style>
+:root{--bg:#f6f7f8;--panel:#fff;--ink:#20242b;--muted:#737b86;--line:#e7e9ec;--accent:#344b68;--soft:#edf1f5;--good:#287b58;--bad:#b45353;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:22px 18px 90px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.brand{font-size:20px;font-weight:700;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px;background:#fff}.hero{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px}.eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.big{font-size:38px;font-weight:750;letter-spacing:-1.5px;margin:3px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}.card h3{margin:0 0 8px;font-size:14px;font-weight:650}.amount{font-size:23px;font-weight:720;letter-spacing:-.6px}.small{font-size:12px;color:var(--muted)}.progress{height:7px;border-radius:20px;background:#edf0f2;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:var(--accent);border-radius:20px}.tabs{display:flex;gap:6px;overflow:auto;padding:5px;background:#eceff2;border-radius:14px;margin:18px 0}.tab{border:0;background:transparent;padding:9px 13px;border-radius:10px;color:#66707b;white-space:nowrap;font-size:13px}.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px #17202a12}.section{display:none}.section.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px}.section-head h2{font-size:20px;margin:0}.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;color:var(--ink)}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.ghost{background:var(--soft)}.btn.danger{color:var(--bad)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.stack{display:grid;gap:10px}.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.item-title{font-weight:620}.tag{font-size:11px;border-radius:999px;background:var(--soft);padding:4px 8px;color:#586474}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#9baabd}textarea{min-height:90px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.barrow{display:grid;grid-template-columns:100px 1fr 65px;align-items:center;gap:9px;margin:12px 0;font-size:12px}.bar{height:9px;background:#edf0f2;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#75869a}.note{background:#f0f3f6;border-radius:13px;padding:12px;color:#596574;font-size:13px}.modal{position:fixed;inset:0;background:#11182755;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:5}.modal.show{display:flex}.modalbox{width:min(620px,100%);background:#fff;border-radius:22px;padding:20px;max-height:88vh;overflow:auto}.modalbox h2{margin:0 0 14px}.close{float:right;border:0;background:#f1f3f5;border-radius:50%;width:32px;height:32px}.foot{margin-top:28px;color:var(--muted);font-size:11px;text-align:center}.positive{color:var(--good)}.negative{color:var(--bad)}.hide{display:none!important}
+@media(max-width:650px){.app{padding:16px 13px 90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}.formgrid{grid-template-columns:1fr}.big{font-size:34px}.section-head{align-items:flex-start}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">pocket<span style="color:#8b98a8">.</span></div><div class="sub">Личный бюджет без чувства вины</div></div><span class="pill" id="today"></span></header>
+<div class="hero">
+ <div class="eyebrow">Доступно сейчас</div><div class="big" id="available">386 ₴</div>
+ <div class="muted" id="balanceHint">Свободные деньги на карте и наличными</div>
+ <div class="actions"><button class="btn primary" onclick="openModal('transaction')">＋ Добавить операцию</button><button class="btn" onclick="openModal('purchase')">Оценить покупку</button></div>
+</div>
+<div class="grid" id="summaryCards"></div>
+<nav class="tabs" id="tabs">
+ <button class="tab active" data-tab="home">Обзор</button><button class="tab" data-tab="transactions">История</button><button class="tab" data-tab="goals">Копилки</button><button class="tab" data-tab="planned">Расходы</button><button class="tab" data-tab="gifts">Подарки</button><button class="tab" data-tab="decision">Покупка</button><button class="tab" data-tab="stats">Статистика</button><button class="tab" data-tab="chat">Чат</button>
+</nav>
+<section class="section active" id="home">
+ <div class="section-head"><h2>Твой бюджет</h2><button class="btn" onclick="openModal('transaction')">＋ Операция</button></div>
+ <div class="grid" id="homeGoals"></div>
+ <div class="card"><div class="row"><h3>Ближайшие расходы</h3><button class="btn" onclick="switchTab('planned')">Все</button></div><div id="homePlanned" class="stack"></div></div>
+ <p class="note">Здесь нет «плохих» покупок. Есть приоритеты, реальные остатки и решения, которые ты принимаешь сама.</p>
+</section>
+<section class="section" id="transactions">
+ <div class="section-head"><h2>Финансовая история</h2><button class="btn primary" onclick="openModal('transaction')">＋ Добавить</button></div><div class="stack" id="transactionList"></div>
+</section>
+<section class="section" id="goals">
+ <div class="section-head"><h2>Накопительные банки</h2><button class="btn primary" onclick="openModal('goal')">＋ Копилка</button></div><div class="stack" id="goalList"></div>
+</section>
+<section class="section" id="planned">
+ <div class="section-head"><h2>Предстоящие расходы</h2><button class="btn primary" onclick="openModal('planned')">＋ Расход</button></div><div class="stack" id="plannedList"></div>
+</section>
+<section class="section" id="gifts">
+ <div class="section-head"><h2>Планирование подарков</h2><button class="btn primary" onclick="openModal('gift')">＋ Подарок</button></div><div class="stack" id="giftList"></div>
+</section>
+<section class="section" id="decision">
+ <div class="section-head"><h2>Оценка желания</h2></div>
+ <div class="card"><p class="muted">Не тест на хорошее поведение. Просто способ увидеть последствия покупки.</p>
+ <div class="formgrid"><div class="field"><label>Что хочешь купить?</label><input id="wishName" placeholder="Например, сюрприз-пакетик"></div><div class="field"><label>Цена, грн</label><input id="wishCost" type="number" min="0" placeholder="150"></div><div class="field"><label>Как давно хочешь?</label><select id="wishTime"><option>Сегодня впервые</option><option>Несколько дней</option><option>Пару недель</option><option>Месяц или дольше</option></select></div><div class="field"><label>Насколько срочно?</label><select id="wishNeed"><option>Просто хочется</option><option>Скоро понадобится</option><option>Нужно сейчас</option></select></div></div>
+ <div class="actions"><button class="btn primary" onclick="evaluateWish()">Посмотреть влияние</button></div><div id="wishResult" class="note hide" style="margin-top:14px"></div></div>
+</section>
+<section class="section" id="stats">
+ <div class="section-head"><h2>Статистика</h2></div><div class="grid" id="statCards"></div><div class="card"><h3>Расходы по категориям</h3><div id="categoryBars"></div></div><div class="card" style="margin-top:12px"><h3>Последние месяцы</h3><div id="monthBars"></div></div>
+</section>
+<section class="section" id="chat">
+ <div class="section-head"><h2>Наш финансовый чат</h2></div><div class="card">
+ <p>Я не могу отвечать здесь как ChatGPT без подключения отдельного AI-сервиса. Но могу собрать актуальную сводку, чтобы ты вставила её в наш разговор — и мы продолжили с правильными цифрами.</p>
+ <div class="field"><label>Что хочешь обсудить?</label><textarea id="chatQuestion" placeholder="Например: могу ли я купить крем за 180 грн?"></textarea></div>
+ <div class="actions"><button class="btn primary" onclick="copyChatContext()">Скопировать сводку и вопрос</button><button class="btn" onclick="downloadBackup()">Скачать резервную копию</button></div><p class="small" id="chatStatus"></p>
+ </div>
+</section>
+<div class="foot">Данные хранятся на этом устройстве в браузере. Экспортируй резервную копию, чтобы не потерять их.</div>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<script>
+const KEY='pocket_buddy_v1';
+const starter={
+ balance:386,cash:0,goals:[
+ {id:'g1',name:'Финансовая подушка',saved:500,target:1000,paused:false,kind:'reserve'},
+ {id:'g2',name:'Ноутбук',saved:200,target:0,paused:false,kind:'dream'},
+ {id:'g3',name:'Леонард',saved:0,target:1400,paused:true,kind:'pet'},
+ {id:'g4',name:'Ветеринарная клиника',saved:0,target:700,paused:true,kind:'pet'}
+ ],
+ planned:[{id:'p1',name:'Зубная щётка',amount:0,date:'',note:'Нужна замена',done:false},{id:'p2',name:'Маска для мамы',amount:1000,date:'',note:'Уже отложено 500 грн; ожидается 400–500 грн',done:false}],
+ gifts:[{id:'d1',name:'Маска для мамы',recipient:'Мама',target:1000,saved:500,expected:400,note:'Ожидается перевод от отчима'}],
+ transactions:[],created:new Date().toISOString()
+};
+let data=load();
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...starter,...x}:structuredClone(starter)}catch(e){return structuredClone(starter)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function id(){return Math.random().toString(36).slice(2,10)}
+function money(n){return (Number(n)||0).toLocaleString('ru-RU')+' ₴'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totalSaved(){return data.goals.reduce((a,g)=>a+(+g.saved||0),0)}
+function render(){
+ document.getElementById('available').textContent=money(data.balance+data.cash);
+ document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+ document.getElementById('summaryCards').innerHTML=[
+ ['Подушка',data.goals.find(g=>g.name.toLowerCase().includes('подушка'))?.saved||0,'Резерв'],
+ ['Ноутбук',data.goals.find(g=>g.name.toLowerCase().includes('ноутбук'))?.saved||0,'Долгосрочная цель'],
+ ['Всего в копилках',totalSaved(),'Отдельно от свободных денег']
+ ].map(x=>`<div class="card"><div class="small">${x[0]}</div><div class="amount">${money(x[1])}</div><div class="small">${x[2]}</div></div>`).join('');
+ document.getElementById('homeGoals').innerHTML=data.goals.map(g=>goalHTML(g)).join('');
+ document.getElementById('goalList').innerHTML=data.goals.length?data.goals.map(g=>goalHTML(g,true)).join(''):'<div class="empty">Копилок пока нет</div>';
+ document.getElementById('transactionList').innerHTML=data.transactions.length?[...data.transactions].reverse().map(t=>`<div class="item row"><div><div class="item-title">${esc(t.title)}</div><div class="small">${esc(t.category)} · ${esc(t.date)}</div></div><strong class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</strong></div>`).join(''):'<div class="empty">История начнётся с первой добавленной операции. Стартовый баланс уже учтён, но старые операции не выдумываем.</div>';
+ document.getElementById('plannedList').innerHTML=data.planned.length?data.planned.map(p=>`<div class="item row"><div><div class="item-title">${esc(p.name)} ${p.done?'<span class="tag">Готово</span>':''}</div><div class="small">${p.date?esc(p.date)+' · ':''}${esc(p.note||'')}</div></div><div style="text-align:right"><strong>${money(p.amount)}</strong><div class="actions"><button class="btn" onclick="togglePlanned('${p.id}')">${p.done?'Вернуть':'Готово'}</button><button class="btn danger" onclick="removeItem('planned','${p.id}')">×</button></div></div></div>`).join(''):'<div class="empty">Пока нет запланированных расходов</div>';
+ document.getElementById('homePlanned').innerHTML=data.planned.filter(p=>!p.done).slice(0,3).map(p=>`<div class="row"><span>${esc(p.name)}</span><strong>${money(p.amount)}</strong></div>`).join('')||'<div class="small">Пока всё спокойно</div>';
+ document.getElementById('giftList').innerHTML=data.gifts.length?data.gifts.map(g=>`<div class="item"><div class="row"><div><div class="item-title">${esc(g.name)}</div><div class="small">${esc(g.recipient||'')} · цель ${money(g.target)}</div></div><strong>${money(g.saved)} / ${money(g.target)}</strong></div><div class="progress"><span style="width:${Math.min(100,g.target?g.saved/g.target*100:0)}%"></span></div><div class="small" style="margin-top:7px">Ожидается: ${money(g.expected)} · ${esc(g.note||'')}</div><div class="actions"><button class="btn" onclick="editGift('${g.id}')">Изменить</button><button class="btn danger" onclick="removeItem('gifts','${g.id}')">Удалить</button></div></div>`).join(''):'<div class="empty">Добавь подарок, который планируешь оплатить</div>';
+ renderStats();
+}
+function goalHTML(g,full=false){let pct=g.target?Math.min(100,g.saved/g.target*100):0;return `<div class="item"><div class="row"><div><div class="item-title">${esc(g.name)} ${g.paused?'<span class="tag">Пауза</span>':''}</div><div class="small">${g.target?'Цель: '+money(g.target):'Без заданной цели'}</div></div><strong>${money(g.saved)}</strong></div>${g.target?`<div class="progress"><span style="width:${pct}%"></span></div>`:''}${full?`<div class="actions"><button class="btn" onclick="goalMove('${g.id}')">Пополнить / снять</button><button class="btn" onclick="editGoal('${g.id}')">Изменить</button><button class="btn" onclick="toggleGoal('${g.id}')">${g.paused?'Возобновить':'Пауза'}</button><button class="btn danger" onclick="removeItem('goals','${g.id}')">Удалить</button></div>`:''}</div>`}
+function renderStats(){
+ let out=data.transactions.filter(t=>t.type==='expense'),inc=data.transactions.filter(t=>t.type==='income');
+ let sum=a=>a.reduce((s,t)=>s+(+t.amount||0),0);
+ document.getElementById('statCards').innerHTML=[['Доходы',sum(inc)],['Расходы',sum(out)],['В копилках',totalSaved()]].map(x=>`<div class="card"><div class="small">${x[0]}</div><div class="amount">${money(x[1])}</div></div>`).join('');
+ let cats={};out.forEach(t=>cats[t.category]=(cats[t.category]||0)+(+t.amount));let max=Math.max(1,...Object.values(cats));
+ document.getElementById('categoryBars').innerHTML=Object.keys(cats).length?Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="barrow"><span>${esc(k)}</span><div class="bar"><span style="width:${v/max*100}%"></span></div><b>${money(v)}</b></div>`).join(''):'<div class="small">Добавь операции, чтобы появилась статистика.</div>';
+ let months={};data.transactions.forEach(t=>{let m=(t.date||'').slice(0,7);if(!m)return;months[m]=(months[m]||0)+(t.type==='expense'?+t.amount:-(+t.amount))});let vals=Object.entries(months).sort().slice(-6);let mm=Math.max(1,...vals.map(x=>Math.abs(x[1])));
+ document.getElementById('monthBars').innerHTML=vals.length?vals.map(([m,v])=>`<div class="barrow"><span>${m}</span><div class="bar"><span style="width:${Math.abs(v)/mm*100}%"></span></div><b>${money(v)}</b></div>`).join(''):'<div class="small">Статистика появится после внесения операций.</div>';
+}
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===tab))}
+document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)switchTab(b.dataset.tab)});
+function openModal(type){let c=document.getElementById('modalContent');let forms={
+ transaction:`<h2>Новая операция</h2><div class="formgrid"><div class="field"><label>Тип</label><select id="fType"><option value="expense">Расход</option><option value="income">Доход</option></select></div><div class="field"><label>Сумма, грн</label><input id="fAmount" type="number" min="1"></div><div class="field"><label>Название</label><input id="fTitle" placeholder="Например, зубная щётка"></div><div class="field"><label>Категория</label><select id="fCategory"><option>Повседневные нужды</option><option>Желания</option><option>Подарки</option><option>Уход</option><option>Еда и напитки</option><option>Транспорт</option><option>Леонард / ветеринария</option><option>Ноутбук</option><option>Другое</option></select></div></div><div class="actions"><button class="btn primary" onclick="addTransaction()">Сохранить</button></div>`,
+ goal:`<h2>Новая копилка</h2><div class="formgrid"><div class="field"><label>Название</label><input id="gName"></div><div class="field"><label>Текущая сумма</label><input id="gSaved" type="number" value="0"></div><div class="field"><label>Цель (необязательно)</label><input id="gTarget" type="number" value="0"></div></div><div class="actions"><button class="btn primary" onclick="addGoal()">Создать</button></div>`,
+ planned:`<h2>Предстоящий расход</h2><div class="formgrid"><div class="field"><label>Что понадобится?</label><input id="pName"></div><div class="field"><label>Сумма, грн (0 — пока неизвестно)</label><input id="pAmount" type="number" value="0"></div><div class="field"><label>Когда?</label><input id="pDate" type="date"></div><div class="field"><label>Заметка</label><input id="pNote"></div></div><div class="actions"><button class="btn primary" onclick="addPlanned()">Сохранить</button></div>`,
+ gift:`<h2>Новый подарок</h2><div class="formgrid"><div class="field"><label>Подарок</label><input id="dName"></div><div class="field"><label>Кому</label><input id="dRecipient"></div><div class="field"><label>Бюджет</label><input id="dTarget" type="number"></div><div class="field"><label>Уже отложено</label><input id="dSaved" type="number" value="0"></div><div class="field"><label>Ожидается</label><input id="dExpected" type="number" value="0"></div><div class="field"><label>Заметка</label><input id="dNote"></div></div><div class="actions"><button class="btn primary" onclick="addGift()">Сохранить</button></div>`,
+ purchase:`<h2>Оценить покупку</h2><p class="muted">Перейди во вкладку «Покупка» и спокойно оцени её последствия. Никаких запретов.</p><button class="btn primary" onclick="closeModal();switchTab('decision')">Перейти</button>`
+ };c.innerHTML=forms[type];document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function addTransaction(){let amount=+fAmount.value;if(!fTitle.value.trim()||amount<=0)return alert('Заполни название и сумму');let type=fType.value;data.transactions.push({id:id(),type,amount,title:fTitle.value.trim(),category:fCategory.value,date:new Date().toISOString().slice(0,10)});if(type==='income')data.balance+=amount;else data.balance-=amount;closeModal();save()}
+function addGoal(){if(!gName.value.trim())return;data.goals.push({id:id(),name:gName.value.trim(),saved:+gSaved.value||0,target:+gTarget.value||0,paused:false});closeModal();save()}
+function addPlanned(){if(!pName.value.trim())return;data.planned.push({id:id(),name:pName.value.trim(),amount:+pAmount.value||0,date:pDate.value,note:pNote.value,done:false});closeModal();save()}
+function addGift(){if(!dName.value.trim())return;data.gifts.push({id:id(),name:dName.value,recipient:dRecipient.value,target:+dTarget.value||0,saved:+dSaved.value||0,expected:+dExpected.value||0,note:dNote.value});closeModal();save()}
+function togglePlanned(i){let p=data.planned.find(x=>x.id===i);p.done=!p.done;save()}
+function toggleGoal(i){let g=data.goals.find(x=>x.id===i);g.paused=!g.paused;save()}
+function removeItem(k,i){if(confirm('Удалить запись?')){data[k]=data[k].filter(x=>x.id!==i);save()}}
+function goalMove(i){let g=data.goals.find(x=>x.id===i);let v=prompt(`Сумма для «${g.name}». Положительное число — пополнить, отрицательное — снять:`);if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||!n)return;if(g.saved+n<0)return alert('В копилке недостаточно денег');if(n>0&&n>data.balance+data.cash)return alert('Свободных денег недостаточно');g.saved+=n;data.balance-=n;save()}
+function editGoal(i){let g=data.goals.find(x=>x.id===i);let n=prompt('Название копилки',g.name);if(n===null)return;let t=prompt('Целевая сумма (0 — без цели)',g.target);if(t===null)return;g.name=n;g.target=+t||0;save()}
+function editGift(i){let g=data.gifts.find(x=>x.id===i);let s=prompt('Сколько уже отложено?',g.saved);if(s===null)return;let e=prompt('Сколько ожидается?',g.expected);if(e===null)return;g.saved=+s||0;g.expected=+e||0;save()}
+function evaluateWish(){let n=wishName.value.trim(),c=+wishCost.value;if(!n||c<=0)return alert('Укажи покупку и цену');let bal=data.balance+data.cash,after=bal-c;let text=after<0?`Сейчас не хватает ${money(-after)}. Покупка потребует денег из копилки или другого поступления.`:`После покупки останется ${money(after)} свободных денег.`;if(wishNeed.value==='Нужно сейчас')text+=' Это необходимая покупка — стоит поставить её выше необязательных накоплений.';else if(wishNeed.value==='Скоро понадобится')text+=' Учти предстоящие расходы, которые уже знаешь.';else text+=` Ты хочешь её: ${wishTime.value.toLowerCase()}. Это тоже важная информация, но проверь, не нужны ли эти деньги на ближайшие обязательные покупки.`;wishResult.textContent=text;wishResult.classList.remove('hide')}
+function copyChatContext(){let q=chatQuestion.value;let s=`Помоги мне обсудить бюджет без осуждения. Вот актуальные данные из Pocket:\nСвободный баланс: ${data.balance+data.cash} грн (карта ${data.balance}, наличные ${data.cash}).\nКопилки:\n${data.goals.map(g=>`- ${g.name}: ${g.saved} грн; цель ${g.target||'не задана'}; ${g.paused?'пауза':'активна'}`).join('\n')}\nПредстоящие расходы:\n${data.planned.filter(p=>!p.done).map(p=>`- ${p.name}: ${p.amount||'сумма неизвестна'} грн ${p.date||''}`).join('\n')||'нет'}\nПодарки:\n${data.gifts.map(g=>`- ${g.name} (${g.recipient}): цель ${g.target}, отложено ${g.saved}, ожидается ${g.expected}`).join('\n')||'нет'}\nВопрос: ${q||'Помоги оценить моё финансовое положение.'}`;navigator.clipboard.writeText(s).then(()=>chatStatus.textContent='Сводка скопирована. Вставь её в наш разговор в ChatGPT.').catch(()=>{chatStatus.textContent='Не удалось скопировать автоматически. Скачай резервную копию или попробуй ещё раз.'})}
+function downloadBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pocket-budget-backup.json';a.click();URL.revokeObjectURL(a.href)}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
